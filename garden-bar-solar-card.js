@@ -11,7 +11,7 @@
  * worked out by the card from stored energy and battery power.
  */
 
-const CARD_VERSION = "1.2.0";
+const CARD_VERSION = "1.3.0";
 
 const DEFAULTS = {
   title: "Garden bar",
@@ -370,10 +370,10 @@ const STYLE = `
   .meter i { position:absolute; inset:0 auto 0 0; border-radius:5px; background:var(--gb-bat); transition:width 1s; } .meter.low i { background:var(--gb-bad); }
   .meter u { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--gb-fg); opacity:.7; }
   .marks { position:relative; height:16px; font-size:11px; color:var(--gb-mut); } .marks span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
-  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-top:8px; }
-  .tile { padding:10px 12px; border-radius:12px; background:color-mix(in srgb, var(--gb-fg) 6%, transparent); min-width:0; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:8px; margin-top:8px; }
+  .tile { padding:10px 12px; border-radius:12px; background:color-mix(in srgb, var(--gb-fg) 6%, transparent); min-width:0; display:flex; flex-direction:column; justify-content:flex-start; }
   .tn { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--gb-mut); --mdc-icon-size:15px; } .tn ha-icon { color:var(--c); }
-  .tv { font-size:20px; font-weight:700; line-height:27px; color:var(--gb-fg); font-variant-numeric:tabular-nums; } .td { font-size:12px; line-height:16px; color:var(--gb-mut); }
+  .tv { font-size:20px; font-weight:700; line-height:27px; color:var(--gb-fg); font-variant-numeric:tabular-nums; } .td { font-size:12px; line-height:16px; color:var(--gb-mut); } .td span { white-space:nowrap; }
   .loads { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .load { display:flex; align-items:center; gap:6px; padding:6px 11px; border-radius:16px; font-size:13px; color:var(--gb-mut); background:color-mix(in srgb, var(--gb-fg) 6%, transparent); --mdc-icon-size:16px; }
   .load b { color:var(--gb-fg); } .load.act ha-icon { color:var(--gb-sun); }
@@ -603,7 +603,7 @@ class GardenBarSolarCard extends HTMLElement {
     this._html(".marks", `<span style="left:${lo}%">Low ${lo}%</span>${autoSet ? `<span style="left:${hi}%">Restart ${hi}%</span>` : ""}`);
 
     // tiles
-    const tile = (e, ic, col, n, v, d) => `<button class="tile" data-e="${esc(e || "")}" style="--c:var(--gb-${col})"><div class="tn"><ha-icon icon="${ic}"></ha-icon>${n}</div><div class="tv">${esc(v)}</div><div class="td">${esc(d.filter(Boolean).join(" · "))}</div></button>`;
+    const tile = (e, ic, col, n, v, d) => `<button class="tile" data-e="${esc(e || "")}" style="--c:var(--gb-${col})"><div class="tn"><ha-icon icon="${ic}"></ha-icon>${n}</div><div class="tv">${esc(v)}</div><div class="td">${d.filter(Boolean).map((x, i, a) => `<span>${esc(x)}${i < a.length - 1 ? " ·" : ""}</span>`).join(" ")}</div></button>`;
     const t = [];
     if (id.solar_today || id.solar_power) t.push(tile(id.solar_today || id.solar_power, "mdi:solar-power", "sun", "Solar today", fmtWh(m.today),
       [m.solar != null && Number(c.solar_peak) > 0 ? `${Math.round((m.solar / c.solar_peak) * 100)}% of panels` : "", m.total != null ? `${fmtWh(m.total)} total` : ""]));
@@ -611,7 +611,6 @@ class GardenBarSolarCard extends HTMLElement {
       [id.stored_energy && m.volts != null ? `${m.volts.toFixed(2)} V` : "", m.amps != null ? `${m.amps.toFixed(1)} A` : "", m.temp != null ? `${m.temp.toFixed(1)} °C` : ""]));
     if (m.inv !== "none") t.push(tile(id.inverter_power || id.ac_voltage || id.inverter_running, "mdi:sine-wave", "ac", "Inverter", m.inv === "on" ? fmtW(m.out) : m.inv === "off" ? "Off" : "Offline",
       m.inv === "on" ? [m.ac != null ? `${Math.round(m.ac)} V` : "", m.out != null && Number(c.inverter_max) > 0 ? `${Math.round((m.out / c.inverter_max) * 100)}% load` : ""] : [m.inv === "off" ? "no 230 V" : "ESP32 not connected"]));
-    if (id.stored_energy && id.soc) t.push(tile(id.battery_power || id.soc, "mdi:timer-sand", "bat", "Time left", m.time ? m.time.v : "–", [m.time ? `about, ${m.time.l}` : m.net == null ? "no battery reading" : m.isLow && m.dir === "down" ? "already low" : "battery holding steady"]));
     this._html(".tiles", t.join(""));
 
     this._html(".loads", list(c.loads).map((e) => {

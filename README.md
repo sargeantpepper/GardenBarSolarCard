@@ -19,7 +19,7 @@ The screenshots use made-up readings.
 
 - Animated flow from panels to battery to inverter to bar, faster as the power goes up
 - Headline in plain words, such as "Running on solar" or "Battery low at 14%"
-- Solar today, stored energy, inverter load and estimated time left
+- Solar today, stored energy and inverter load, with the estimated time left under the headline
 - Sky follows the sun, and the weather if you pick a weather entity
 - Garden lights button for a smart plug. The lights in the picture follow it, and it is disabled while the inverter is off
 - Inverter on/off button with a second tap to confirm, shown only if the inverter device has a switch
@@ -47,7 +47,7 @@ Other hardware can work if you set the sensors by hand (see [Setting entities by
 ### Manual
 
 1. Copy `garden-bar-solar-card.js` to `/config/www/`
-2. Add a dashboard resource: `/local/garden-bar-solar-card.js?v=1.2.0`, type **JavaScript module**
+2. Add a dashboard resource: `/local/garden-bar-solar-card.js?v=1.3.0`, type **JavaScript module**
 3. Hard-refresh the browser. Change `?v=` each time you update the file
 
 ## Set up
@@ -110,6 +110,6 @@ Keys: `solar_power`, `solar_today`, `solar_total`, `charge_stage`, `charger_erro
 ## Good to know
 
 - Positive battery power is taken as charging. If yours is the other way round, turn on `battery_invert`.
-- Time left needs both a stored energy and a charge level sensor, and shows only when the battery is moving at least 5 W.
+- Time left appears under the headline. It needs both a stored energy and a charge level sensor, and shows only when the battery is moving at least 5 W.
 - An inverter that reads `unknown` is shown as off, because the Eco-Worthy stops sending data when it is off. `unavailable` is shown as offline.
 - On ESPHome devices, the card finds the inverter sensors by name: "Inverter Running", "Inverter Output Power", "Inverter AC Voltage" and "Inverter Battery Voltage". A switch with "inverter" in its name becomes the on/off button.
